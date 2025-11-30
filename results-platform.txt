@@ -1,0 +1,33 @@
+============================================================
+PLATFORM THREAD BENCHMARK
+============================================================
+Java: 21.0.2
+CPUs: 12
+============================================================
+
+📊 Test 1: I/O-Bound Operations
+--------------------------------------------------
+Testing 100 threads (100ms I/O)
+  Time: 109ms
+  Throughput: 917.43 threads/sec
+Testing 1000 threads (100ms I/O)
+  Time: 181ms
+  Throughput: 5524.86 threads/sec
+Testing 10000 threads (100ms I/O)
+  Time: 741ms
+  Throughput: 13495.28 threads/sec
+
+📊 Test 2: High Concurrency
+--------------------------------------------------
+Testing 10000 threads
+  Time: 99ms
+Testing 50000 threads
+  Time: 290ms
+Skipping 100000 - too many platform threads
+
+📊 Test 3: Mixed Workload (I/O + CPU)
+--------------------------------------------------
+Testing 5000 threads (mixed workload)
+  Time: 4089ms
+  Throughput: 1222.79 threads/sec
+

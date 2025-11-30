@@ -1,0 +1,34 @@
+============================================================
+VIRTUAL THREAD BENCHMARK
+============================================================
+Java: 21.0.2
+CPUs: 12
+============================================================
+
+📊 Test 1: I/O-Bound Operations
+--------------------------------------------------
+Testing 100 threads (100ms I/O)
+  Time: 112ms
+  Throughput: 892.86 threads/sec
+Testing 1000 threads (100ms I/O)
+  Time: 109ms
+  Throughput: 9174.31 threads/sec
+Testing 10000 threads (100ms I/O)
+  Time: 141ms
+  Throughput: 70921.99 threads/sec
+
+📊 Test 2: High Concurrency
+--------------------------------------------------
+Testing 10000 threads
+  Time: 21ms
+Testing 50000 threads
+  Time: 93ms
+Testing 100000 threads
+  Time: 101ms
+
+📊 Test 3: Mixed Workload (I/O + CPU)
+--------------------------------------------------
+Testing 5000 threads (mixed workload)
+  Time: 1367ms
+  Throughput: 3657.64 threads/sec
+

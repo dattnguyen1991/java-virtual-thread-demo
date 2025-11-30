@@ -1,0 +1,150 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    // Dynamic Java toolchain detection - uses current SDKMAN Java version
+    def currentJavaVersion = System.getProperty("java.version").split("\\.")[0].split("-")[0].toInteger()
+    println "🔍 Detected Java version: ${currentJavaVersion} (from SDKMAN)"
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(currentJavaVersion)
+    }
+}
+
+dependencies {
+    // Lombok for reducing boilerplate code
+    implementation 'org.projectlombok:lombok:1.18.40'
+    annotationProcessor 'org.projectlombok:lombok:1.18.40'
+    
+    // SLF4J for logging
+    implementation 'org.slf4j:slf4j-api:2.0.9'
+    implementation 'ch.qos.logback:logback-classic:1.4.14'
+    
+    // Test dependencies
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testCompileOnly 'org.projectlombok:lombok:1.18.40'
+    testAnnotationProcessor 'org.projectlombok:lombok:1.18.40'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Task to shows pinning issues
+task runPinning(type: JavaExec) {
+    group = 'application'
+    description = 'Run pinning demo with Java 21 (shows pinning issues)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.demo.virtualthread.pinning.SynchronizedTest'
+    
+    jvmArgs = [
+        '--enable-preview',
+        '-XX:+UnlockDiagnosticVMOptions',
+        '-Djdk.tracePinnedThreads=full'
+    ]
+}
+
+// Cooperative scheduling demo (version-independent)
+task runCooperative(type: JavaExec) {
+    group = 'application'
+    description = 'Demonstrate Virtual Thread cooperative scheduling (version-independent)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.demo.virtualthread.cooperative.CooperativeSchedulingDemo'
+    
+    jvmArgs = [
+        '-XX:+UnlockDiagnosticVMOptions',
+        '-Djdk.tracePinnedThreads=full'
+    ]
+    
+    doFirst {
+        println "Running cooperative scheduling demonstration..."
+    }
+}
+
+// Benchmark tasks
+task runBenchmarkPlatform(type: JavaExec) {
+    group = 'benchmark'
+    description = 'Run Platform Thread benchmark (saves to results-platform.txt)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.demo.virtualthread.benchmark.ThreadBenchmark'
+    args = ['platform', 'results-platform.txt']
+    
+    jvmArgs = [
+        '-Xmx8g',
+        '-XX:+UseG1GC',
+        '-XX:+UnlockDiagnosticVMOptions'
+    ]
+    
+    doFirst {
+        println "="*80
+        println "Running Platform Thread Benchmark"
+        println "="*80
+        println "Results will be saved to: results-platform.txt"
+        println "After completion, wait a moment, then run:"
+        println "  ./gradlew runBenchmarkVirtual"
+        println "="*80
+    }
+}
+
+task runBenchmarkVirtual(type: JavaExec) {
+    group = 'benchmark'
+    description = 'Run Virtual Thread benchmark (saves to results-virtual.txt)'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'com.demo.virtualthread.benchmark.ThreadBenchmark'
+    args = ['virtual', 'results-virtual.txt']
+    
+    jvmArgs = [
+        '-Xmx8g',
+        '-XX:+UseG1GC',
+        '-XX:+UnlockDiagnosticVMOptions'
+    ]
+    
+    doFirst {
+        println "="*80
+        println "Running Virtual Thread Benchmark"
+        println "="*80
+        println "Results will be saved to: results-virtual.txt"
+        println "Compare with: results-platform.txt"
+        println "="*80
+    }
+}
+// Utility tasks
+task checkJavaVersion(type: Exec) {
+    group = 'verification'
+    description = 'Check current Java version'
+    commandLine 'java', '--version'
+}
+
+task setupJavaVersions(type: Exec) {
+    group = 'setup'
+    description = 'Install required Java versions using SDKMAN (one-time setup)'
+    
+    commandLine 'bash', '-c', '''
+        source ~/.sdkman/bin/sdkman-init.sh && \
+        echo "Installing Java 21..." && \
+        sdk install java 21.0.1-tem && \
+        echo "Installing Java 25..." && \
+        sdk install java 25.0.1-tem && \
+        echo "Java versions installed successfully!"
+    '''
+}
+
+// Compiler settings
+compileJava {
+    options.compilerArgs += ['--enable-preview']
+}
+
+// Default run task configuration (kept for Gradle convention)
+run {
+    jvmArgs = [
+        '--enable-preview',
+        '-XX:+UnlockDiagnosticVMOptions',
+        '-Djdk.tracePinnedThreads=full'
+    ]
+}
